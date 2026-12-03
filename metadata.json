@@ -1,0 +1,6 @@
+{
+  "name": "AI Wrapped 2026",
+  "description": "Your 2026 year-in-review across Gemini, Claude, and ChatGPT. 100% locally parsed in your browser with interactive stories and shareable Bento cards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

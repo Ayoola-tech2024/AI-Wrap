@@ -1,0 +1,680 @@
+# AI Wrapped 2026 — Complete Product Vision, Viral Growth Blueprint & Build Specification
+
+---
+
+## 1. Product Vision & Why We Are Building This
+
+### The Core Problem & Opportunity
+Every year, millions of people share **Spotify Wrapped** and **GitHub Wrapped** (`git-wrapped.com`) across X (Twitter), LinkedIn, WhatsApp Status, and Instagram Stories. Yet in 2026—the year developers, students, founders, and everyday creators lived inside **Gemini, Claude, and ChatGPT**—none of the major AI labs shipped a unified, shareable year-in-review.
+
+More importantly, power users do not rely on a single AI anymore:
+- Some people are **Solo Loyalists** (e.g., using **Gemini** exclusively across study, research, and coding).
+- Others are **Multi-AI Stack Builders** (e.g., drafting architecture in **Claude**, researching in **Gemini**, and doing rapid debugging in **ChatGPT**).
+
+**AI Wrapped 2026** solves both in one unified, zero-friction web app:
+- Upload **1 AI** (Gemini, Claude, or ChatGPT) $\rightarrow$ unlocks **Solo Loyalty Mode**.
+- Upload **2 or all 3 AIs** at once $\rightarrow$ automatically merges the timelines and unlocks **Multi-AI Stack Showdown Mode**.
+
+### Why It Will Go Viral & Get Real Adoption
+1. **Zero-Cost, Zero-Trust Privacy Architecture (`$0` Server Bill):**
+   - Users are rightfully paranoid about uploading private AI chat logs to unknown websites.
+   - All `.zip`, `.json`, and `.html` exports are parsed **100% locally in the user's browser** using `JSZip`. Zero messages ever hit a backend server.
+   - A prominent trust shield (**"100% Local in Your Browser — Your chats never leave your device"**) removes the #1 barrier to conversion while keeping hosting costs at **$0** on Vercel even during viral spikes.
+2. **Ego-Boosting + Self-Deprecating Comedy (Built-In Shareability):**
+   - People share Wrapped cards for two reasons: **status flexing** (*"Top 1% • 1,840 Prompts • Agent Orchestrator"*) and **relatable self-roasts** (*"Peak brainpower: 2:00 AM"*, *"Politeness Score: 92% vs. 19 'FIX THIS' panics"*).
+3. **Zero-Friction Instant Demos:**
+   - Not everyone has their export `.zip` ready the exact second they click a link on X or WhatsApp. Two one-tap demo buttons (**`Try Demo: Multi-AI Stack`** and **`Try Demo: Gemini Only`**) let every visitor experience the full 6-slide story and Bento card within 2 seconds, motivating them to request their own export right away.
+4. **Stateless Viral Share Links (`?d=...`):**
+   - Summary metrics are compressed via `lz-string` directly into the URL query string (`ai-wrapped.app/?d=...`)—requiring **no database**—so anyone clicking a shared link sees their friend's Bento card immediately alongside a **"Make Your Own 2026 AI Wrapped"** CTA.
+5. **High-Contrast `9:16` Bento Card Export:**
+   - Engineered specifically for mobile screenshots, WhatsApp Status, IG Stories, and X posts, with 4 switchable visual themes and 2x crisp PNG export (`html-to-image`) + native mobile `navigator.share`.
+
+---
+
+## 2. Master Build Prompt for AI Studio (Argon) & Antigravity
+
+> **Instructions for AI Builder:** Build the complete application described below using clean, production-ready TypeScript, React / Next.js (App Router), and Tailwind CSS. Do not leave placeholder comments, mock TODOs, or incomplete parser functions. Use the exact parser implementation provided in **Section 3** of this document.
+
+### Tech Stack & Dependencies
+- **Framework:** Next.js (App Router) + React + TypeScript + Tailwind CSS
+- **Required NPM Packages:**
+  - `jszip` (in-browser `.zip` archive extraction)
+  - `html-to-image` (2x resolution PNG card export)
+  - `lz-string` (stateless URL compression for `?d=` share links)
+  - `lucide-react` (crisp UI icons)
+  - `canvas-confetti` (subtle celebration burst when reaching the final Bento card)
+
+### Visual Design System (Neobrutalist Bento Aesthetic)
+Match the bold, high-contrast, kinetic Bento aesthetic of `git-wrapped.com`:
+- **Primary Canvas:** Pitch black `#09090B` with subtle oversized background `2026` outline numerals behind the Bento card.
+- **Bento Card Color Tokens:**
+  - **Neon Lime:** `#C4F82A` (with `#09090B` black text) — Primary CTA & Volume/Prompts tile
+  - **Hot Pink:** `#FF4D94` (with `#09090B` black text) — Streak & Intensity tile
+  - **Soft Lavender:** `#C7B8EA` (with `#09090B` black text) — Best Month tile
+  - **Electric Orange:** `#FF5C1A` (with `#09090B` black text) — Best Day of Week tile
+  - **Cobalt Blue:** `#2E4CFF` (with `#FFFFFF` white text) — Top AI / Stars tile
+  - **Editorial Cream:** `#F4F3EE` (with `#09090B` black text) — Contrast Ranking Slide & Paper Card Theme
+- **Typography:**
+  - Display Headings: Heavy geometric sans (`font-black tracking-tight`)
+  - Micro-labels & Badges: Uppercase monospace (`font-mono text-xs uppercase tracking-widest`)
+  - Numbers & Metrics: Tabular numerals (`tabular-nums`)
+
+### Application Screens & User Flow
+
+#### Screen 1: Landing & Multi-AI Dropzone
+1. **Top Navigation Bar:**
+   - Brand mark: `ai-wrapped` with small glowing Neon Lime dot.
+   - Right trust pill: `🔒 100% Local Browser Parsing`
+2. **Hero Header:**
+   - Headline: `Your 2026 in AI.`
+   - Subheadline: `Drop your Gemini, Claude, or ChatGPT export. Upload one AI or combine all three for a full AI Stack Showdown.`
+3. **Optional Personalization Row:**
+   - Handle input (`@yourhandle`) + optional profile photo upload (defaults to a bold monogram avatar).
+4. **Unified Multi-File Drag-and-Drop Zone:**
+   - Accepts multiple `.zip`, `.json`, or `.html` files at the same time.
+   - Auto-detects providers as files are dropped and displays live status badges:
+     - `[✓ Gemini Detected]`
+     - `[✓ Claude Detected]`
+     - `[✓ ChatGPT Detected]`
+   - Displays a dynamic mode indicator:
+     - 1 provider detected $\rightarrow$ **`Solo Loyalty Edition`**
+     - 2–3 providers detected $\rightarrow$ **`Multi-AI Stack Showdown Edition`**
+   - Primary Neon Lime CTA button: **`Generate My 2026 Wrapped →`**
+5. **Instant Zero-Friction Demo Bar:**
+   - Two secondary buttons right below the dropzone:
+     - **`Try Demo (Multi-AI Stack)`** — loads rich 2026 data combining Gemini, Claude, and ChatGPT.
+     - **`Try Demo (Gemini Only)`** — loads rich 2026 data for a single-AI Gemini power user.
+6. **Collapsible 3-Tab "How to Export Your Data" Guide:**
+   - **Tab 1 — Gemini:** Go to `takeout.google.com` $\rightarrow$ Click *Deselect all* $\rightarrow$ Check **My Activity** $\rightarrow$ Click *All activity data included* and select **Gemini Apps** only $\rightarrow$ Change format from HTML to **JSON** $\rightarrow$ Create export & drop the `.zip` or `MyActivity.json` here. *(Note: Our parser also includes an automatic `.html` fallback if you forgot to switch from HTML to JSON!)*
+   - **Tab 2 — Claude:** Go to `claude.ai/settings/privacy` $\rightarrow$ Click **Export data** $\rightarrow$ Download the `.zip` file from your email and drop it here.
+   - **Tab 3 — ChatGPT:** Go to `chatgpt.com/#settings/DataControls` $\rightarrow$ Click **Export data** $\rightarrow$ Download the `.zip` file from your email and drop it here.
+
+#### Screen 2: 6-Slide Interactive Story Deck (`9:16` Vertical Mobile-First Container)
+- **Navigation & Chrome:**
+  - Top 6 segmented progress bars showing current slide.
+  - Top-left brand label (`AI WRAPPED 2026`) and top-right dynamic vibe pill (e.g., `3AM VIBE CODING`, `SHIPPING MODE`, or `DEEP FOCUS`).
+  - Tap left 35% of screen to go back, tap right 65% to advance, or use `ArrowLeft` / `ArrowRight` keyboard keys.
+- **Slide 1 — The 2026 Volume Hook:**
+  - Big kinetic display numbers: **Total Prompts Sent**, **Words Typed by You**, and **Words Generated by AI**.
+  - Fun scale comparison badge (e.g., *"You co-wrote roughly 3.2 full-length novels with AI in 2026."*).
+- **Slide 2 — Dynamic Mode Slide (Adapts Automatically to 1 AI vs. 2+ AIs):**
+  - *If 2 or 3 AIs uploaded (**Multi-AI Stack Showdown**):*
+    - Headline: `Your AI Stack Split.`
+    - Animated horizontal stacked bar + breakdown cards showing each AI's percentage and assigned persona role:
+      - **Claude** $\rightarrow$ *The Heavy Builder*
+      - **Gemini** $\rightarrow$ *The Deep Researcher*
+      - **ChatGPT** $\rightarrow$ *The Quick Fixer*
+  - *If 1 AI uploaded (**Solo Loyalty Mode**):*
+    - Headline: `Ride-or-Die Loyalty.`
+    - Highlights 100% commitment to that AI, **Longest Consecutive Streak**, and **Total Active Days in 2026**.
+- **Slide 3 — Circadian Clock & Night-Owl Score:**
+  - Headline: `When your brain turned on.`
+  - 24-hour vertical bar chart highlighting the user's **Peak Hour** (e.g., `2:00 AM`) in Neon Lime `#C4F82A` and showing their **Late-Night Percentage (`12 AM – 4 AM`)** with dynamic roast copy.
+- **Slide 4 — Prompt Style: Politeness vs. Panic:**
+  - Headline: `How you talked to the machine.`
+  - Displays **Politeness Index %**, count of *"Please / Thank You"* prompts vs. *"FIX THIS / Error / Caps-Lock"* panic prompts, plus **Average Prompt Length** (*"One-Line Sniper"* vs. *"Context Novelist"*).
+- **Slide 5 — Top 5 Languages & Topics (High-Contrast `#F4F3EE` Cream Slide):**
+  - Headline: `These five spoke back.`
+  - Tilted `#1` black card with Neon Lime number `1` showing the top topic/language and percentage (e.g., `TypeScript — 44%`).
+  - Ranked `#2` through `#5` horizontal rows below with clean divider lines.
+- **Slide 6 — The Shareable Bento Card Studio (Final Screen):**
+  - Renders the crisp `9:16` Bento summary card (`id="wrapped-bento-card"`) with:
+    - **Header:** User avatar, `My 2026` (or `All-Time` fallback), `@handle`, and percentile badge (`Top 1%`).
+    - **Row 1 (2 Bento Tiles):**
+      - Left (`#C4F82A` Neon Lime): `PROMPTS` big number + 12-month mini bar sparkline.
+      - Right (`#FF4D94` Hot Pink): `STREAK` big number + `days in a row` + 7-pill streak indicator.
+    - **Row 2 (3 Bento Tiles):**
+      - Left (`#C7B8EA` Lavender): `BEST MONTH` (e.g., `September`).
+      - Middle (`#FF5C1A` Orange): `BEST DAY` (e.g., `Tue`).
+      - Right (`#2E4CFF` Cobalt Blue): `TOP AI` (e.g., `Gemini` or `Claude`) with sparkle icon.
+    - **Topics / Languages Segmented Bar:** Multi-color horizontal bar + color-coded percentage legend below.
+    - **Archetype / Power Level Pill Bar:** Outlined pill (`ARCHETYPE` on left, bold archetype name like `Model Hopper` or `3AM Vibe Coder` on right).
+    - **Contribution Heatmap Matrix:** Green dot matrix grid visualizing 2026 prompt activity.
+    - **Footer:** `ai-wrapped.app` on bottom-left and `WRAPPED 2026` on bottom-right.
+  - **Interactive Controls Below the Card:**
+    - **4 Theme Switcher Circles:**
+      1. `Neon Bento` (Pitch black `#09090B` + multi-color Bento tiles — default)
+      2. `Obsidian Grid` (Sleek dark monochrome `#111114` cards with subtle grid lines & emerald accents)
+      3. `Paper Editorial` (Warm off-white `#F4F3EE` card with bold black ink borders)
+      4. `Cyber Matrix` (Deep forest `#071A0E` card with terminal green highlights)
+    - **Primary Action Buttons:**
+      - **`Share`** (Neon Lime `#C4F82A` pill button — triggers Web Share API with PNG file on mobile, or copies the compressed `?d=` share URL with a `"Link Copied!"` toast on desktop).
+      - **`Save image`** (Dark outlined pill button — downloads high-DPI `2x` PNG via `html-to-image`).
+    - **Footer Utility Links:** `↺ REPLAY`, `MULTI-AI DEMO`, `SOLO DEMO`, `UPLOAD NEW`.
+
+---
+
+## 3. Complete Multi-AI Parser & Stats Engine (`src/lib/aiParser.ts`)
+
+Use this exact TypeScript module for client-side parsing, normalization, and statistical aggregation across **ChatGPT**, **Claude**, and **Gemini** (both JSON and HTML Takeout exports):
+
+```ts
+import JSZip from 'jszip';
+import LZString from 'lz-string';
+
+export type AIProvider = 'gemini' | 'claude' | 'chatgpt';
+
+export interface NormalizedExchange {
+  id: string;
+  provider: AIProvider;
+  timestamp: number; // Unix ms
+  userText: string;
+  userWords: number;
+  aiWords: number;
+  detectedTopics: string[];
+  politeHits: number;
+  frustratedHits: number;
+}
+
+export interface ProviderBreakdown {
+  provider: AIProvider;
+  label: string;
+  prompts: number;
+  percentage: number;
+  roleTitle: string;
+}
+
+export interface WrappedStats {
+  handle: string;
+  periodLabel: string; // "2026" or "All-Time"
+  providersUsed: AIProvider[];
+  providerBreakdown: ProviderBreakdown[];
+  totalPrompts: number;
+  totalUserWords: number;
+  totalAiWords: number;
+  activeDays: number;
+  longestStreak: number;
+  bestMonth: string;
+  bestDayOfWeek: string;
+  peakHour: number;
+  nightOwlPercentage: number;
+  monthlyCounts: number[]; // length 12 (Jan - Dec)
+  hourlyCounts: number[]; // length 24
+  dailyActivityMap: Record<string, number>; // "YYYY-MM-DD": count
+  politenessScore: number; // 0 - 100
+  politeCount: number;
+  frustratedCount: number;
+  avgPromptWords: number;
+  topTopics: { name: string; percentage: number; count: number }[];
+  archetype: string;
+  percentileBadge: string;
+  vibeTag: string;
+}
+
+const TOPIC_RULES: { name: string; pattern: RegExp }[] = [
+  { name: 'TypeScript', pattern: /\b(typescript|\.tsx?|interface\s+\w+|zod|trpc)\b/i },
+  { name: 'JavaScript', pattern: /\b(javascript|\.jsx?|node\.?js|npm|bun|pnpm)\b/i },
+  { name: 'React / Next.js', pattern: /\b(react|next\.?js|tailwind|useState|useEffect|vercel)\b/i },
+  { name: 'Python', pattern: /\b(python|\.py\b|pandas|fastapi|django|pytorch|pip)\b/i },
+  { name: 'SQL / Database', pattern: /\b(sql|postgres|supabase|prisma|mongodb|query|schema)\b/i },
+  { name: 'Shell / DevOps', pattern: /\b(bash|zsh|docker|ubuntu|ssh|linux|nginx|vps|git)\b/i },
+  { name: 'HTML / CSS', pattern: /\b(html|css|flexbox|grid|keyframes|svg)\b/i },
+  { name: 'Writing & Docs', pattern: /\b(essay|email|rewrite|summarize|draft|caption|article)\b/i },
+  { name: 'Business & Pitch', pattern: /\b(startup|pitch|pricing|client|invoice|marketing|seo)\b/i },
+  { name: 'Study & Research', pattern: /\b(explain|study|exam|assignment|research|paper|concept)\b/i },
+];
+
+const POLITE_REGEX = /\b(please|pls|thank you|thanks|appreciate|kindly)\b/gi;
+const FRUSTRATED_REGEX = /\b(fix this|still broken|doesn'?t work|not working|wrong|error|wtf|why did you)\b/gi;
+
+function countWords(text: string): number {
+  const trimmed = text.trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+}
+
+function stripHtml(html: string): string {
+  return html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function analyzePromptText(text: string) {
+  const detectedTopics: string[] = [];
+  for (const rule of TOPIC_RULES) {
+    if (rule.pattern.test(text)) detectedTopics.push(rule.name);
+  }
+  const politeHits = (text.match(POLITE_REGEX) || []).length;
+  const capsBursts = (text.match(/\b[A-Z]{4,}\b/g) || []).filter(
+    (w) =>
+      ![
+        'HTML', 'CSS', 'JSON', 'API', 'SQL', 'HTTP', 'HTTPS',
+        'URL', 'JWT', 'SDK', 'CLI', 'VPS', 'UI', 'UX', 'AI',
+      ].includes(w)
+  ).length;
+  const frustratedHits = (text.match(FRUSTRATED_REGEX) || []).length + capsBursts;
+
+  return { detectedTopics, politeHits, frustratedHits };
+}
+
+// 1. ChatGPT conversations.json parser (walks active branch from current_node)
+function parseChatGPTJson(raw: any[]): NormalizedExchange[] {
+  const results: NormalizedExchange[] = [];
+
+  for (const conv of raw) {
+    if (!conv?.mapping || !conv?.current_node) continue;
+    const orderedNodes: any[] = [];
+    const visited = new Set<string>();
+    let cursor: string | null = conv.current_node;
+
+    while (cursor && !visited.has(cursor)) {
+      visited.add(cursor);
+      const node = conv.mapping[cursor];
+      if (!node) break;
+      orderedNodes.push(node);
+      cursor = node.parent || null;
+    }
+    orderedNodes.reverse();
+
+    for (let i = 0; i < orderedNodes.length; i++) {
+      const msg = orderedNodes[i]?.message;
+      if (!msg || msg.author?.role !== 'user') continue;
+
+      const parts = Array.isArray(msg.content?.parts) ? msg.content.parts : [];
+      const userText = parts.filter((p: unknown) => typeof p === 'string').join('\n').trim();
+      if (!userText) continue;
+
+      let aiWords = 0;
+      const nextMsg = orderedNodes[i + 1]?.message;
+      if (nextMsg?.author?.role === 'assistant' && Array.isArray(nextMsg.content?.parts)) {
+        const aiText = nextMsg.content.parts.filter((p: unknown) => typeof p === 'string').join('\n');
+        aiWords = countWords(aiText);
+      }
+
+      const tsSec = msg.create_time || conv.create_time || 0;
+      const timestamp = tsSec > 1e11 ? tsSec : tsSec * 1000;
+      if (!timestamp) continue;
+
+      const { detectedTopics, politeHits, frustratedHits } = analyzePromptText(userText);
+      results.push({
+        id: `chatgpt-${msg.id || timestamp}-${userText.slice(0, 24)}`,
+        provider: 'chatgpt',
+        timestamp,
+        userText,
+        userWords: countWords(userText),
+        aiWords,
+        detectedTopics,
+        politeHits,
+        frustratedHits,
+      });
+    }
+  }
+  return results;
+}
+
+// 2. Claude conversations.json parser
+function parseClaudeJson(raw: any[]): NormalizedExchange[] {
+  const results: NormalizedExchange[] = [];
+
+  for (const conv of raw) {
+    const messages = conv?.chat_messages;
+    if (!Array.isArray(messages)) continue;
+
+    for (let i = 0; i < messages.length; i++) {
+      const msg = messages[i];
+      if (msg?.sender !== 'human') continue;
+
+      let userText = typeof msg.text === 'string' ? msg.text : '';
+      if (!userText && Array.isArray(msg.content)) {
+        userText = msg.content
+          .filter((b: any) => b?.type === 'text' && typeof b.text === 'string')
+          .map((b: any) => b.text)
+          .join('\n');
+      }
+      userText = userText.trim();
+      if (!userText) continue;
+
+      let aiWords = 0;
+      const nextMsg = messages[i + 1];
+      if (nextMsg?.sender === 'assistant') {
+        const aiText =
+          typeof nextMsg.text === 'string'
+            ? nextMsg.text
+            : Array.isArray(nextMsg.content)
+              ? nextMsg.content
+                  .filter((b: any) => b?.type === 'text')
+                  .map((b: any) => b.text)
+                  .join('\n')
+              : '';
+        aiWords = countWords(aiText);
+      }
+
+      const timestamp = Date.parse(msg.created_at || conv.created_at || '');
+      if (Number.isNaN(timestamp)) continue;
+
+      const { detectedTopics, politeHits, frustratedHits } = analyzePromptText(userText);
+      results.push({
+        id: `claude-${msg.uuid || timestamp}-${userText.slice(0, 24)}`,
+        provider: 'claude',
+        timestamp,
+        userText,
+        userWords: countWords(userText),
+        aiWords,
+        detectedTopics,
+        politeHits,
+        frustratedHits,
+      });
+    }
+  }
+  return results;
+}
+
+// 3. Gemini Takeout MyActivity.json parser
+function parseGeminiJson(raw: any[]): NormalizedExchange[] {
+  const results: NormalizedExchange[] = [];
+
+  for (const item of raw) {
+    const title = typeof item?.title === 'string' ? item.title : '';
+    const isGemini =
+      item?.header === 'Gemini Apps' ||
+      (Array.isArray(item?.products) && item.products.includes('Gemini Apps')) ||
+      /^Prompted\s+/i.test(title);
+
+    if (!isGemini || !/^Prompted\s+/i.test(title)) continue;
+
+    const userText = title.replace(/^Prompted\s+/i, '').trim();
+    if (!userText) continue;
+
+    const timestamp = Date.parse(item.time || '');
+    if (Number.isNaN(timestamp)) continue;
+
+    let aiWords = 0;
+    if (Array.isArray(item.safeHtmlItem)) {
+      const htmlCombined = item.safeHtmlItem.map((s: any) => s?.html || '').join(' ');
+      aiWords = countWords(stripHtml(htmlCombined));
+    }
+
+    const { detectedTopics, politeHits, frustratedHits } = analyzePromptText(userText);
+    results.push({
+      id: `gemini-${timestamp}-${userText.slice(0, 24)}`,
+      provider: 'gemini',
+      timestamp,
+      userText,
+      userWords: countWords(userText),
+      aiWords: aiWords || Math.round(countWords(userText) * 4.5),
+      detectedTopics,
+      politeHits,
+      frustratedHits,
+    });
+  }
+  return results;
+}
+
+// 4. Gemini Takeout MyActivity.html fallback parser
+function parseGeminiHtml(htmlText: string): NormalizedExchange[] {
+  const results: NormalizedExchange[] = [];
+  const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+  const cells = Array.from(doc.querySelectorAll('.content-cell'));
+
+  for (const cell of cells) {
+    const text = cell.textContent || '';
+    if (!text.includes('Prompted ')) continue;
+    const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+    const promptLine = lines.find((l) => l.startsWith('Prompted '));
+    const dateLine = lines[lines.length - 1];
+    if (!promptLine || !dateLine) continue;
+
+    const userText = promptLine.replace(/^Prompted\s+/i, '').trim();
+    const timestamp = Date.parse(dateLine.replace(/\s+[A-Z]{2,5}$/, ''));
+    if (!userText || Number.isNaN(timestamp)) continue;
+
+    const { detectedTopics, politeHits, frustratedHits } = analyzePromptText(userText);
+    results.push({
+      id: `gemini-html-${timestamp}-${userText.slice(0, 24)}`,
+      provider: 'gemini',
+      timestamp,
+      userText,
+      userWords: countWords(userText),
+      aiWords: Math.round(countWords(userText) * 4.5),
+      detectedTopics,
+      politeHits,
+      frustratedHits,
+    });
+  }
+  return results;
+}
+
+// Main entry point: accepts mixed ZIP, JSON, or HTML files
+export async function parseUploadedFiles(files: File[]): Promise<NormalizedExchange[]> {
+  const collected: NormalizedExchange[] = [];
+
+  const routeJsonPayload = (parsed: unknown) => {
+    if (!Array.isArray(parsed) || parsed.length === 0) return;
+    const sample = parsed.find((x) => x && typeof x === 'object') as any;
+    if (!sample) return;
+
+    if (sample.mapping && sample.current_node) {
+      collected.push(...parseChatGPTJson(parsed));
+    } else if (Array.isArray(sample.chat_messages)) {
+      collected.push(...parseClaudeJson(parsed));
+    } else if (sample.header === 'Gemini Apps' || typeof sample.title === 'string') {
+      collected.push(...parseGeminiJson(parsed));
+    }
+  };
+
+  for (const file of files) {
+    const lower = file.name.toLowerCase();
+
+    if (lower.endsWith('.zip')) {
+      const zip = await JSZip.loadAsync(file);
+      const entries = Object.values(zip.files).filter((f) => !f.dir && !f.name.includes('__MACOSX'));
+
+      for (const entry of entries) {
+        const entryLower = entry.name.toLowerCase();
+        if (entryLower.endsWith('.json')) {
+          try {
+            const content = await entry.async('string');
+            routeJsonPayload(JSON.parse(content));
+          } catch {
+            // Skip non-conversation JSON metadata files
+          }
+        } else if (entryLower.endsWith('myactivity.html')) {
+          const html = await entry.async('string');
+          collected.push(...parseGeminiHtml(html));
+        }
+      }
+    } else if (lower.endsWith('.json')) {
+      const content = await file.text();
+      routeJsonPayload(JSON.parse(content));
+    } else if (lower.endsWith('.html')) {
+      const html = await file.text();
+      collected.push(...parseGeminiHtml(html));
+    }
+  }
+
+  const uniqueMap = new Map<string, NormalizedExchange>();
+  for (const item of collected) {
+    if (!uniqueMap.has(item.id)) uniqueMap.set(item.id, item);
+  }
+
+  return Array.from(uniqueMap.values()).sort((a, b) => a.timestamp - b.timestamp);
+}
+
+// Aggregate NormalizedExchange[] into final WrappedStats
+export function computeWrappedStats(
+  allExchanges: NormalizedExchange[],
+  handle = '@ai-builder',
+  targetYear = 2026
+): WrappedStats {
+  const yearFiltered = allExchanges.filter(
+    (e) => new Date(e.timestamp).getFullYear() === targetYear
+  );
+  const useYear = yearFiltered.length >= 5;
+  const dataset = useYear ? yearFiltered : allExchanges;
+  const periodLabel = useYear ? String(targetYear) : 'All-Time';
+
+  const monthlyCounts = Array(12).fill(0);
+  const hourlyCounts = Array(24).fill(0);
+  const weekdayCounts = Array(7).fill(0);
+  const dailyActivityMap: Record<string, number> = {};
+  const providerCounts: Record<AIProvider, number> = { gemini: 0, claude: 0, chatgpt: 0 };
+  const topicCounts: Record<string, number> = {};
+
+  let totalUserWords = 0;
+  let totalAiWords = 0;
+  let politeCount = 0;
+  let frustratedCount = 0;
+
+  for (const ex of dataset) {
+    const d = new Date(ex.timestamp);
+    monthlyCounts[d.getMonth()]++;
+    hourlyCounts[d.getHours()]++;
+    weekdayCounts[d.getDay()]++;
+
+    const dayKey = d.toISOString().slice(0, 10);
+    dailyActivityMap[dayKey] = (dailyActivityMap[dayKey] || 0) + 1;
+
+    providerCounts[ex.provider]++;
+    totalUserWords += ex.userWords;
+    totalAiWords += ex.aiWords;
+    politeCount += ex.politeHits;
+    frustratedCount += ex.frustratedHits;
+
+    for (const topic of ex.detectedTopics) {
+      topicCounts[topic] = (topicCounts[topic] || 0) + 1;
+    }
+  }
+
+  // Longest streak calculation
+  const sortedDays = Object.keys(dailyActivityMap).sort();
+  let longestStreak = sortedDays.length > 0 ? 1 : 0;
+  let currentStreak = longestStreak;
+
+  for (let i = 1; i < sortedDays.length; i++) {
+    const prev = Date.parse(sortedDays[i - 1]);
+    const curr = Date.parse(sortedDays[i]);
+    const diffDays = Math.round((curr - prev) / 86_400_000);
+    if (diffDays === 1) {
+      currentStreak++;
+      if (currentStreak > longestStreak) longestStreak = currentStreak;
+    } else {
+      currentStreak = 1;
+    }
+  }
+
+  const months = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
+  const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  const bestMonthIdx = monthlyCounts.indexOf(Math.max(...monthlyCounts));
+  const bestDayIdx = weekdayCounts.indexOf(Math.max(...weekdayCounts));
+  const peakHour = hourlyCounts.indexOf(Math.max(...hourlyCounts));
+
+  const nightPrompts =
+    hourlyCounts[0] + hourlyCounts[1] + hourlyCounts[2] + hourlyCounts[3] + hourlyCounts[4];
+  const totalPrompts = dataset.length;
+  const nightOwlPercentage = totalPrompts ? Math.round((nightPrompts / totalPrompts) * 100) : 0;
+
+  const roleMap: Record<AIProvider, { label: string; roleTitle: string }> = {
+    gemini: { label: 'Gemini', roleTitle: 'The Deep Researcher' },
+    claude: { label: 'Claude', roleTitle: 'The Heavy Builder' },
+    chatgpt: { label: 'ChatGPT', roleTitle: 'The Quick Fixer' },
+  };
+
+  const providerBreakdown: ProviderBreakdown[] = (['gemini', 'claude', 'chatgpt'] as AIProvider[])
+    .filter((p) => providerCounts[p] > 0)
+    .map((p) => ({
+      provider: p,
+      label: roleMap[p].label,
+      prompts: providerCounts[p],
+      percentage: Math.round((providerCounts[p] / Math.max(1, totalPrompts)) * 100),
+      roleTitle: roleMap[p].roleTitle,
+    }))
+    .sort((a, b) => b.prompts - a.prompts);
+
+  const totalTopicHits = Object.values(topicCounts).reduce((a, b) => a + b, 0) || 1;
+  const topTopics = Object.entries(topicCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([name, count]) => ({
+      name,
+      count,
+      percentage: Math.max(4, Math.round((count / totalTopicHits) * 100)),
+    }));
+
+  const politenessScore =
+    politeCount + frustratedCount === 0
+      ? 78
+      : Math.round((politeCount / (politeCount + frustratedCount)) * 100);
+
+  let archetype = 'Prompt Architect';
+  if (providerBreakdown.length >= 3) archetype = 'Model Hopper';
+  else if (nightOwlPercentage >= 22) archetype = '3AM Vibe Coder';
+  else if (providerBreakdown.length === 1 && providerBreakdown[0].provider === 'gemini')
+    archetype = 'Gemini Purist';
+  else if (totalPrompts >= 1000) archetype = 'Agent Orchestrator';
+  else if (politenessScore >= 85) archetype = 'Polite Strategist';
+
+  const percentileBadge =
+    totalPrompts >= 1500
+      ? 'Top 1%'
+      : totalPrompts >= 750
+        ? 'Top 3%'
+        : totalPrompts >= 250
+          ? 'Top 10%'
+          : 'Top 20%';
+
+  const vibeTag =
+    nightOwlPercentage >= 20
+      ? '3AM VIBE CODING'
+      : topTopics[0]?.name.includes('TypeScript')
+        ? 'SHIPPING MODE'
+        : 'DEEP FOCUS';
+
+  return {
+    handle: handle.startsWith('@') ? handle : `@${handle}`,
+    periodLabel,
+    providersUsed: providerBreakdown.map((p) => p.provider),
+    providerBreakdown,
+    totalPrompts,
+    totalUserWords,
+    totalAiWords,
+    activeDays: sortedDays.length,
+    longestStreak,
+    bestMonth: months[bestMonthIdx] || 'September',
+    bestDayOfWeek: weekdays[bestDayIdx] || 'Tue',
+    peakHour,
+    nightOwlPercentage,
+    monthlyCounts,
+    hourlyCounts,
+    dailyActivityMap,
+    politenessScore,
+    politeCount,
+    frustratedCount,
+    avgPromptWords: totalPrompts ? Math.round(totalUserWords / totalPrompts) : 0,
+    topTopics: topTopics.length ? topTopics : [{ name: 'General AI', percentage: 100, count: totalPrompts }],
+    archetype,
+    percentileBadge,
+    vibeTag,
+  };
+}
+
+// Stateless URL compression for zero-database sharing (?d=...)
+export function encodeStatsToUrlParam(stats: WrappedStats): string {
+  const compact = { ...stats, dailyActivityMap: {} };
+  return LZString.compressToEncodedURIComponent(JSON.stringify(compact));
+}
+
+export function decodeStatsFromUrlParam(param: string): WrappedStats | null {
+  try {
+    const json = LZString.decompressFromEncodedURIComponent(param);
+    return json ? (JSON.parse(json) as WrappedStats) : null;
+  } catch {
+    return null;
+  }
+}
+```
+
+---
+
+## 4. Launch & Viral Distribution Checklist
+
+1. **Upload & Generate:** Upload this `.md` file directly into **AI Studio (Argon)** or **Antigravity** and instruct it: *"Build the complete AI Wrapped 2026 web app following every specification and parser rule in the attached blueprint."*
+2. **Verify Both Flows:**
+   - Drop your own Google Takeout (`MyActivity.json` or `.zip`) to verify **Gemini Solo Mode**.
+   - Click **`Try Demo (Multi-AI Stack)`** to verify the **AI Stack Showdown** slide, theme switcher, 2x PNG download, and `?d=` share link.
+3. **Deploy to Vercel (`$0` Tier):** Push to GitHub and deploy on Vercel.
+4. **Launch Hook for X & LinkedIn:**
+   - Post your own `9:16` Bento card image first, followed by a reply with the live link and a hook:
+     > *"Spotify gave us Wrapped. GitHub gave us Wrapped. Nobody made one for the AI tools we actually spent 2026 living inside.*
+     > *So I built **AI Wrapped 2026**—drop your Gemini, Claude, or ChatGPT export (or all 3 together).*
+     > *100% parsed locally in your browser. Zero chat data ever leaves your device."*
