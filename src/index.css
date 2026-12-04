@@ -5,19 +5,19 @@
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #09090b;
-  --color-lime-neon: #c4f82a;
-  --color-pink-hot: #ff4d94;
-  --color-lavender-soft: #c7b8ea;
-  --color-orange-electric: #ff5c1a;
-  --color-blue-cobalt: #2e4cff;
-  --color-cream-editorial: #f4f3ee;
+  --color-canvas: #0b0d12;
+  --color-amber-solar: #ffb800;
+  --color-coral-signal: #ff6b4a;
+  --color-cyan-glacier: #38e4ff;
+  --color-sand-warm: #eae3d2;
+  --color-indigo-electric: #3d45ff;
+  --color-paper-archival: #f6f2e9;
 }
 
 @layer base {
   html,
   body {
-    background-color: #09090b;
+    background-color: #0b0d12;
     color: #ffffff;
     font-family: var(--font-sans);
     overflow-x: hidden;
@@ -36,21 +36,21 @@
 }
 
 .outline-numeral {
-  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.08);
+  -webkit-text-stroke: 1.5px rgba(255, 184, 0, 0.09);
   color: transparent;
 }
 
-.obsidian-grid-bg {
+.graphite-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(56, 228, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 228, 255, 0.055) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
-.cyber-grid-bg {
+.infrared-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(57, 255, 136, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(57, 255, 136, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 107, 74, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 107, 74, 0.07) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 

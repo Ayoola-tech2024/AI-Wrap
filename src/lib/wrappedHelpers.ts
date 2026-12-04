@@ -1,6 +1,6 @@
 import type { AIProvider, WrappedStats } from './aiParser';
 
-export type BentoThemeId = 'neon' | 'obsidian' | 'paper' | 'cyber';
+export type BentoThemeId = 'solar' | 'graphite' | 'editorial' | 'infrared';
 
 export interface ThemeOption {
   id: BentoThemeId;
@@ -10,10 +10,10 @@ export interface ThemeOption {
 }
 
 export const BENTO_THEMES: ThemeOption[] = [
-  { id: 'neon', label: 'Neon Bento', swatchBg: '#09090B', swatchAccent: '#C4F82A' },
-  { id: 'obsidian', label: 'Obsidian Grid', swatchBg: '#111114', swatchAccent: '#34D399' },
-  { id: 'paper', label: 'Paper Editorial', swatchBg: '#F4F3EE', swatchAccent: '#09090B' },
-  { id: 'cyber', label: 'Cyber Matrix', swatchBg: '#071A0E', swatchAccent: '#39FF88' },
+  { id: 'solar', label: 'Solar Studio', swatchBg: '#0B0D12', swatchAccent: '#FFB800' },
+  { id: 'graphite', label: 'Graphite Ice', swatchBg: '#11141C', swatchAccent: '#38E4FF' },
+  { id: 'editorial', label: 'Warm Editorial', swatchBg: '#F6F2E9', swatchAccent: '#0B0D12' },
+  { id: 'infrared', label: 'Infrared Noir', swatchBg: '#170B0D', swatchAccent: '#FF6B4A' },
 ];
 
 export const PROVIDER_META: Record<
@@ -22,25 +22,25 @@ export const PROVIDER_META: Record<
 > = {
   gemini: {
     name: 'Gemini',
-    color: '#2E4CFF',
-    textColor: '#FFFFFF',
+    color: '#38E4FF',
+    textColor: '#0B0D12',
     roleTitle: 'The Deep Researcher',
   },
   claude: {
     name: 'Claude',
-    color: '#FF5C1A',
-    textColor: '#09090B',
+    color: '#FF6B4A',
+    textColor: '#0B0D12',
     roleTitle: 'The Heavy Builder',
   },
   chatgpt: {
     name: 'ChatGPT',
-    color: '#C4F82A',
-    textColor: '#09090B',
+    color: '#FFB800',
+    textColor: '#0B0D12',
     roleTitle: 'The Quick Fixer',
   },
 };
 
-export const TOPIC_COLORS = ['#C4F82A', '#FF4D94', '#2E4CFF', '#FF5C1A', '#C7B8EA'];
+export const TOPIC_COLORS = ['#FFB800', '#38E4FF', '#FF6B4A', '#3D45FF', '#EAE3D2'];
 
 export function formatHourLabel(hour: number): string {
   const normalized = ((hour % 24) + 24) % 24;
@@ -112,6 +112,20 @@ export function getMonogram(handle: string): string {
     return (parts[0][0] + parts[1][0]).toUpperCase();
   }
   return stripped.slice(0, 2).toUpperCase();
+}
+
+export function getWatermarkHost(): string {
+  if (typeof window === 'undefined') return 'ai-wrapped.vercel.app';
+  const host = (window.location.host || '').trim();
+  if (
+    !host ||
+    host.startsWith('localhost') ||
+    host.startsWith('127.0.0.1') ||
+    host.length > 36
+  ) {
+    return 'ai-wrapped.vercel.app';
+  }
+  return host;
 }
 
 /**

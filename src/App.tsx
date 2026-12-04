@@ -68,6 +68,14 @@ export default function App() {
     setView('story');
   };
 
+  const handleGenerateFromStats = (computed: WrappedStats) => {
+    clearUrlQuery();
+    setStats(computed);
+    setInitialSlide(0);
+    setIsSharedView(false);
+    setView('story');
+  };
+
   const handleLaunchMultiDemo = () => {
     clearUrlQuery();
     setStats(getMultiAiDemoStats(handle.trim() || '@alexbuilds'));
@@ -111,6 +119,7 @@ export default function App() {
       avatarUrl={avatarUrl}
       onAvatarChange={setAvatarUrl}
       onGenerateFromExchanges={handleGenerateFromExchanges}
+      onGenerateFromStats={handleGenerateFromStats}
       onLaunchMultiDemo={handleLaunchMultiDemo}
       onLaunchSoloDemo={handleLaunchSoloDemo}
     />

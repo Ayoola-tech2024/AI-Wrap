@@ -48,6 +48,7 @@ export interface WrappedStats {
   archetype: string;
   percentileBadge: string;
   vibeTag: string;
+  customRoast?: string;
 }
 
 const TOPIC_RULES: { name: string; pattern: RegExp }[] = [

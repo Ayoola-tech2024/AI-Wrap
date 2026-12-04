@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Volume2, VolumeX, X } from 'lucide-react';
 import type { WrappedStats } from '../lib/aiParser';
+import { StorySynthEngine } from '../lib/synthAudio';
 import { BentoStudio } from './BentoStudio';
 import {
   Slide1Volume,
@@ -33,10 +34,40 @@ export function StoryDeck({
   onSwitchSoloDemo,
 }: StoryDeckProps) {
   const [slide, setSlide] = useState(initialSlide);
+  const [audioOn, setAudioOn] = useState(false);
+  const synthRef = useRef<StorySynthEngine | null>(null);
 
   useEffect(() => {
     setSlide(initialSlide);
   }, [initialSlide, stats]);
+
+  useEffect(() => {
+    return () => {
+      synthRef.current?.dispose();
+      synthRef.current = null;
+    };
+  }, []);
+
+  // Automatically stop synth beat when moving to Slide 6 Bento Studio
+  useEffect(() => {
+    if (slide === TOTAL_SLIDES - 1 && synthRef.current?.isRunning()) {
+      synthRef.current.stop();
+      setAudioOn(false);
+    }
+  }, [slide]);
+
+  const toggleAudio = () => {
+    if (!synthRef.current) {
+      synthRef.current = new StorySynthEngine();
+    }
+    if (audioOn) {
+      synthRef.current.stop();
+      setAudioOn(false);
+    } else {
+      const started = synthRef.current.start();
+      setAudioOn(started);
+    }
+  };
 
   const goNext = useCallback(() => {
     setSlide((curr) => Math.min(TOTAL_SLIDES - 1, curr + 1));
@@ -99,12 +130,12 @@ export function StoryDeck({
     <div
       data-testid="story-deck"
       data-slide={slide + 1}
-      className="min-h-screen w-full bg-[#09090B] text-white flex flex-col items-center justify-center px-4 py-6 sm:py-8 relative overflow-hidden"
+      className="min-h-screen w-full bg-[#0B0D12] text-white flex flex-col items-center justify-center px-4 py-6 sm:py-8 relative overflow-hidden"
     >
       {/* Subtle Ambient Backdrop Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(196,248,42,0.08),transparent_55%)]"
+        className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(255,184,0,0.09),transparent_55%)]"
       />
 
       <div className="relative z-10 w-full max-w-[540px] flex items-center justify-center gap-4">
@@ -124,8 +155,8 @@ export function StoryDeck({
           onClick={handleSurfaceClick}
           className={`relative w-full max-w-[392px] aspect-[9/16] min-h-[660px] max-h-[88vh] rounded-[32px] border p-5 sm:p-6 flex flex-col justify-between overflow-hidden shadow-2xl cursor-pointer transition-colors duration-300 ${
             isCreamSlide
-              ? 'bg-[#F4F3EE] border-black/15 text-[#09090B]'
-              : 'bg-[#0D0D11] border-white/15 text-white'
+              ? 'bg-[#F6F2E9] border-black/15 text-[#0B0D12]'
+              : 'bg-[#10131B] border-white/15 text-white'
           }`}
         >
           {/* Top Chrome: 6 Segmented Progress Bars + Brand & Vibe Tag */}
@@ -148,11 +179,11 @@ export function StoryDeck({
                       className={`block h-1 rounded-full transition-colors ${
                         isCurrent
                           ? isCreamSlide
-                            ? 'bg-[#09090B]'
-                            : 'bg-[#C4F82A]'
+                            ? 'bg-[#0B0D12]'
+                            : 'bg-[#FFB800]'
                           : isDone
                             ? isCreamSlide
-                              ? 'bg-[#09090B]/60'
+                              ? 'bg-[#0B0D12]/60'
                               : 'bg-white/75'
                             : isCreamSlide
                               ? 'bg-black/15 group-hover:bg-black/30'
@@ -167,29 +198,46 @@ export function StoryDeck({
             <div className="flex items-center justify-between gap-2">
               <span
                 className={`font-mono text-[10px] font-bold uppercase tracking-[0.12em] whitespace-nowrap shrink-0 ${
-                  isCreamSlide ? 'text-[#09090B]' : 'text-zinc-200'
+                  isCreamSlide ? 'text-[#0B0D12]' : 'text-zinc-200'
                 }`}
               >
                 AI WRAPPED {stats.periodLabel === 'All-Time' ? '2026' : stats.periodLabel}
               </span>
 
               <div className="flex items-center gap-1.5 min-w-0 shrink">
-                <span
-                  className={`font-mono text-[9px] font-bold uppercase tracking-[0.1em] px-2.5 py-1 rounded-full whitespace-nowrap truncate ${
-                    isCreamSlide
-                      ? 'bg-[#09090B] text-[#C4F82A]'
-                      : 'bg-white/10 text-[#C4F82A] border border-white/10'
-                  }`}
-                >
-                  {stats.vibeTag}
-                </span>
                 <button
                   type="button"
-                  onClick={onExit}
+                  onClick={toggleAudio}
+                  aria-pressed={audioOn}
+                  aria-label={audioOn ? 'Mute synth beat' : 'Unmute synth beat'}
+                  className={`inline-flex items-center gap-1 font-mono text-[9px] font-bold uppercase tracking-[0.1em] px-2.5 py-1 rounded-full whitespace-nowrap cursor-pointer transition-colors ${
+                    audioOn
+                      ? isCreamSlide
+                        ? 'bg-[#0B0D12] text-[#FFB800]'
+                        : 'bg-[#FFB800] text-[#0B0D12]'
+                      : isCreamSlide
+                        ? 'bg-black/10 hover:bg-black/15 text-[#0B0D12]'
+                        : 'bg-white/10 hover:bg-white/15 text-slate-200 border border-white/10'
+                  }`}
+                >
+                  {audioOn ? (
+                    <Volume2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <VolumeX className="w-3 h-3 shrink-0 opacity-75" aria-hidden="true" />
+                  )}
+                  <span>SYNTH BEAT</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    synthRef.current?.stop();
+                    setAudioOn(false);
+                    onExit();
+                  }}
                   aria-label="Close story and return home"
                   className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
                     isCreamSlide
-                      ? 'bg-black/10 hover:bg-black/20 text-[#09090B]'
+                      ? 'bg-black/10 hover:bg-black/20 text-[#0B0D12]'
                       : 'bg-white/10 hover:bg-white/20 text-white'
                   }`}
                 >
@@ -225,7 +273,7 @@ export function StoryDeck({
               disabled={slide === 0}
               className={`min-h-[40px] px-3 rounded-xl font-mono text-[11px] uppercase tracking-[0.12em] flex items-center gap-1 transition-opacity cursor-pointer disabled:opacity-30 ${
                 isCreamSlide
-                  ? 'text-[#09090B] hover:bg-black/5'
+                  ? 'text-[#0B0D12] hover:bg-black/5'
                   : 'text-zinc-300 hover:bg-white/10'
               }`}
             >
@@ -246,8 +294,8 @@ export function StoryDeck({
               onClick={goNext}
               className={`min-h-[40px] px-3.5 rounded-xl font-mono text-[11px] font-bold uppercase tracking-[0.12em] flex items-center gap-1 transition-colors cursor-pointer ${
                 isCreamSlide
-                  ? 'bg-[#09090B] text-[#C4F82A] hover:bg-zinc-800'
-                  : 'bg-[#C4F82A] text-[#09090B] hover:bg-[#d2ff4d]'
+                  ? 'bg-[#0B0D12] text-[#FFB800] hover:bg-zinc-800'
+                  : 'bg-[#FFB800] text-[#0B0D12] hover:bg-[#ffc633]'
               }`}
             >
               <span>{slide === 4 ? 'Bento Card' : 'Next'}</span>
