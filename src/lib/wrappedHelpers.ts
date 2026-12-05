@@ -38,6 +38,30 @@ export const PROVIDER_META: Record<
     textColor: '#0B0D12',
     roleTitle: 'The Quick Fixer',
   },
+  cursor: {
+    name: 'Cursor',
+    color: '#3D45FF',
+    textColor: '#FFFFFF',
+    roleTitle: 'The IDE Co-Pilot',
+  },
+  perplexity: {
+    name: 'Perplexity',
+    color: '#2DD4BF',
+    textColor: '#0B0D12',
+    roleTitle: 'The Fact Hunter',
+  },
+  deepseek: {
+    name: 'DeepSeek',
+    color: '#60A5FA',
+    textColor: '#0B0D12',
+    roleTitle: 'The Reasoning Engine',
+  },
+  grok: {
+    name: 'Grok',
+    color: '#EAE3D2',
+    textColor: '#0B0D12',
+    roleTitle: 'The Live Pulse',
+  },
 };
 
 export const TOPIC_COLORS = ['#FFB800', '#38E4FF', '#FF6B4A', '#3D45FF', '#EAE3D2'];

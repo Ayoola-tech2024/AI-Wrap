@@ -8,11 +8,14 @@ import {
   getWatermarkHost,
 } from '../lib/wrappedHelpers';
 
+export type CardExportFormat = 'story' | 'feed';
+
 interface BentoCardProps {
   stats: WrappedStats;
   theme: BentoThemeId;
   avatarUrl: string | null;
   cardId?: string;
+  format?: CardExportFormat;
 }
 
 interface ThemePalette {
@@ -178,6 +181,7 @@ export function BentoCard({
   theme,
   avatarUrl,
   cardId = 'wrapped-bento-card',
+  format = 'story',
 }: BentoCardProps) {
   const t = THEME_STYLES[theme];
   const maxMonthly = Math.max(1, ...stats.monthlyCounts);
@@ -187,12 +191,194 @@ export function BentoCard({
   const heatmap = buildHeatmapMatrix(stats, 18, 6);
   const displayTopics = stats.topTopics.slice(0, 4);
   const topicTotalPct = displayTopics.reduce((sum, item) => sum + item.percentage, 0) || 100;
+  const hostLabel = getWatermarkHost();
+  const periodText = `WRAPPED ${stats.periodLabel === 'All-Time' ? '2026' : stats.periodLabel}`;
+
+  if (format === 'feed') {
+    return (
+      <div
+        id={cardId}
+        data-testid="bento-card"
+        data-theme={theme}
+        data-format="feed"
+        className={`relative w-full aspect-[16/9] rounded-[24px] border p-5 flex flex-col justify-between overflow-hidden select-none shadow-2xl ${t.shell} ${t.shellExtraClass}`}
+      >
+        {/* Top Row: Identity + Percentile */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            {avatarUrl ? (
+              <img
+                src={avatarUrl}
+                alt={`${stats.handle} avatar`}
+                className="w-10 h-10 rounded-xl object-cover shrink-0 border border-white/15"
+              />
+            ) : (
+              <div
+                className={`w-10 h-10 rounded-xl flex items-center justify-center font-display font-extrabold text-sm tracking-tight shrink-0 ${t.avatarBg}`}
+              >
+                {getMonogram(stats.handle)}
+              </div>
+            )}
+            <div className="min-w-0">
+              <div className={`font-display font-extrabold text-base leading-tight tracking-tight ${t.headerText}`}>
+                {stats.periodLabel === 'All-Time' ? 'My All-Time AI Wrapped' : `My ${stats.periodLabel} AI Wrapped`}
+              </div>
+              <div className={`font-mono text-xs truncate ${t.subText}`}>{stats.handle}</div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <span
+              className={`font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full whitespace-nowrap ${t.archetypePill} ${t.archetypeValue}`}
+            >
+              {stats.archetype}
+            </span>
+            <span
+              className={`font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full whitespace-nowrap ${t.badgeClass}`}
+            >
+              {stats.percentileBadge}
+            </span>
+          </div>
+        </div>
+
+        {/* Middle 2-Column Landscape Bento Grid */}
+        <div className="grid grid-cols-12 gap-3 my-2.5 flex-1 min-h-0">
+          {/* Left 7 cols: Primary Metrics */}
+          <div className="col-span-7 flex flex-col gap-2.5 min-h-0">
+            <div className="grid grid-cols-2 gap-2.5 flex-1">
+              <div className={`rounded-2xl p-3 flex flex-col justify-between ${t.tilePrompts}`}>
+                <div className="font-mono text-[9px] font-bold uppercase tracking-[0.14em] opacity-75">
+                  Prompts
+                </div>
+                <div className="font-display font-extrabold text-3xl leading-none tracking-tight tabular-nums">
+                  {stats.totalPrompts.toLocaleString('en-US')}
+                </div>
+                <div className="flex items-end gap-[2px] h-5" aria-hidden="true">
+                  {stats.monthlyCounts.map((val, idx) => {
+                    const pct = Math.max(18, Math.round((val / maxMonthly) * 100));
+                    const isPeak = idx === peakMonthIdx;
+                    return (
+                      <div
+                        key={idx}
+                        className={`flex-1 rounded-[2px] ${isPeak ? t.tilePromptsSparkPeak : t.tilePromptsSpark}`}
+                        style={{ height: `${pct}%` }}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className={`rounded-2xl p-3 flex flex-col justify-between ${t.tileStreak}`}>
+                <div className="font-mono text-[9px] font-bold uppercase tracking-[0.14em] opacity-75">
+                  Streak
+                </div>
+                <div>
+                  <div className="font-display font-extrabold text-3xl leading-none tracking-tight tabular-nums">
+                    {stats.longestStreak}
+                  </div>
+                  <div className="text-[10px] font-semibold opacity-80 mt-0.5">days in a row</div>
+                </div>
+                <div className="flex items-center gap-1" aria-hidden="true">
+                  {Array.from({ length: 7 }).map((_, idx) => (
+                    <span
+                      key={idx}
+                      className={`h-1.5 flex-1 rounded-full ${
+                        idx < streakPillsFilled ? t.tileStreakPillOn : t.tileStreakPillOff
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              <div className={`rounded-xl px-2.5 py-2 flex flex-col justify-between ${t.tileMonth}`}>
+                <div className="font-mono text-[8px] font-bold uppercase tracking-[0.1em] opacity-75 whitespace-nowrap">
+                  Best Month
+                </div>
+                <div className="font-display font-extrabold text-xs leading-tight mt-1 truncate">
+                  {stats.bestMonth}
+                </div>
+              </div>
+              <div className={`rounded-xl px-2.5 py-2 flex flex-col justify-between ${t.tileDay}`}>
+                <div className="font-mono text-[8px] font-bold uppercase tracking-[0.1em] opacity-75 whitespace-nowrap">
+                  Best Day
+                </div>
+                <div className="font-display font-extrabold text-base leading-none mt-1">
+                  {stats.bestDayOfWeek}
+                </div>
+              </div>
+              <div className={`rounded-xl px-2.5 py-2 flex flex-col justify-between ${t.tileTopAi}`}>
+                <div className="flex items-center justify-between gap-1">
+                  <span className="font-mono text-[8px] font-bold uppercase tracking-[0.1em] opacity-85 whitespace-nowrap">
+                    Top AI
+                  </span>
+                  <Sparkles className="w-2.5 h-2.5 opacity-90 shrink-0" aria-hidden="true" />
+                </div>
+                <div className="font-display font-extrabold text-xs leading-tight mt-1 truncate">
+                  {topAiLabel}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right 5 cols: Topics + Heatmap */}
+          <div className="col-span-5 flex flex-col justify-between gap-2.5 min-h-0">
+            <div>
+              <div className={`h-2 w-full rounded-full overflow-hidden flex gap-[2px] ${t.barContainer}`}>
+                {displayTopics.map((topic, idx) => (
+                  <div
+                    key={topic.name}
+                    style={{
+                      width: `${(topic.percentage / topicTotalPct) * 100}%`,
+                      backgroundColor: t.topicPalette[idx % t.topicPalette.length],
+                    }}
+                    className="h-full first:rounded-l-full last:rounded-r-full"
+                  />
+                ))}
+              </div>
+              <div className={`grid grid-cols-2 gap-x-2 gap-y-1 mt-2 text-[9.5px] font-mono ${t.legendText}`}>
+                {displayTopics.map((topic, idx) => (
+                  <div key={topic.name} className="flex items-center gap-1 min-w-0">
+                    <span
+                      className="w-1.5 h-1.5 rounded-full shrink-0"
+                      style={{ backgroundColor: t.topicPalette[idx % t.topicPalette.length] }}
+                    />
+                    <span className="truncate flex-1 min-w-0">{topic.name}</span>
+                    <span className="opacity-70 tabular-nums shrink-0">{topic.percentage}%</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className={`rounded-2xl p-2.5 ${t.heatmapBox}`}>
+              <div className="grid grid-cols-18 gap-[3px]" aria-hidden="true">
+                {heatmap.map((level, idx) => (
+                  <span
+                    key={idx}
+                    className={`aspect-square rounded-[2px] ${t.heatmapDots[level] || t.heatmapDots[0]}`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Strict Single-Line Footer */}
+        <div className={`pt-1 flex items-center justify-between gap-3 font-mono text-[9.5px] tracking-[0.1em] uppercase whitespace-nowrap ${t.footerText}`}>
+          <span className="truncate min-w-0">{hostLabel}</span>
+          <span className="shrink-0 whitespace-nowrap">{periodText}</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
       id={cardId}
       data-testid="bento-card"
       data-theme={theme}
+      data-format="story"
       className={`relative w-full aspect-[9/16] rounded-[28px] border p-5 flex flex-col justify-between overflow-hidden select-none shadow-2xl ${t.shell} ${t.shellExtraClass}`}
     >
       {/* Header: Avatar, Period, Handle & Percentile */}
@@ -325,15 +511,15 @@ export function BentoCard({
             />
           ))}
         </div>
-        <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[10px] font-mono ${t.legendText}`}>
+        <div className={`grid grid-cols-2 gap-x-3 gap-y-1.5 mt-2 text-[10px] font-mono ${t.legendText}`}>
           {displayTopics.map((topic, idx) => (
             <div key={topic.name} className="flex items-center gap-1.5 min-w-0">
               <span
                 className="w-2 h-2 rounded-full shrink-0"
                 style={{ backgroundColor: t.topicPalette[idx % t.topicPalette.length] }}
               />
-              <span className="truncate max-w-[92px]">{topic.name}</span>
-              <span className="opacity-70 tabular-nums">{topic.percentage}%</span>
+              <span className="truncate flex-1 min-w-0">{topic.name}</span>
+              <span className="opacity-70 tabular-nums shrink-0">{topic.percentage}%</span>
             </div>
           ))}
         </div>
@@ -343,7 +529,7 @@ export function BentoCard({
       <div
         className={`mt-3 rounded-full px-4 py-2.5 flex items-center justify-between gap-2 ${t.archetypePill}`}
       >
-        <span className={`font-mono text-[10px] uppercase tracking-[0.14em] ${t.archetypeLabel}`}>
+        <span className={`font-mono text-[10px] uppercase tracking-[0.14em] shrink-0 ${t.archetypeLabel}`}>
           Archetype
         </span>
         <span className={`font-display font-extrabold text-sm tracking-tight truncate ${t.archetypeValue}`}>
@@ -363,10 +549,10 @@ export function BentoCard({
         </div>
       </div>
 
-      {/* Footer */}
-      <div className={`mt-3 pt-1 flex items-center justify-between font-mono text-[10px] tracking-[0.14em] uppercase ${t.footerText}`}>
-        <span>{getWatermarkHost()}</span>
-        <span>WRAPPED {stats.periodLabel === 'All-Time' ? '2026' : stats.periodLabel}</span>
+      {/* Strict Single-Line Footer */}
+      <div className={`mt-3 pt-1 flex items-center justify-between gap-3 font-mono text-[9.5px] tracking-[0.1em] uppercase whitespace-nowrap ${t.footerText}`}>
+        <span className="truncate min-w-0">{hostLabel}</span>
+        <span className="shrink-0 whitespace-nowrap">{periodText}</span>
       </div>
     </div>
   );

@@ -15,7 +15,9 @@ function createSeededRandom(seed: number) {
   };
 }
 
-const SAMPLE_PROMPTS: Record<AIProvider, string[]> = {
+type DemoProvider = 'claude' | 'gemini' | 'chatgpt';
+
+const SAMPLE_PROMPTS: Record<DemoProvider, string[]> = {
   claude: [
     'Please refactor this TypeScript interface and React useState hook for cleaner streaming state',
     'Thanks! Now design a TypeScript Next.js App Router API handler with zod validation and Postgres schema',
@@ -76,7 +78,7 @@ function generateDemoExchanges(mode: 'multi' | 'gemini-solo'): NormalizedExchang
   const streakLength = mode === 'multi' ? 42 : 34;
 
   let seq = 0;
-  const pushExchange = (provider: AIProvider, ts: number) => {
+  const pushExchange = (provider: DemoProvider, ts: number) => {
     const pool = SAMPLE_PROMPTS[provider];
     const baseText = pool[Math.floor(rand() * pool.length)];
     const extraWords = Math.floor(rand() * 18);
@@ -97,7 +99,7 @@ function generateDemoExchanges(mode: 'multi' | 'gemini-solo'): NormalizedExchang
     });
   };
 
-  const pickProvider = (): AIProvider => {
+  const pickProvider = (): DemoProvider => {
     if (mode === 'gemini-solo') return 'gemini';
     const r = rand();
     if (r < 0.44) return 'claude';

@@ -102,7 +102,7 @@ export function LandingScreen({
               <span className="text-white font-semibold">
                 Now unwrap the AI tools you actually lived inside in 2026
               </span>{' '}
-              — Gemini, Claude, or ChatGPT, built in{' '}
+              — Gemini, Claude, ChatGPT, Cursor, Perplexity, DeepSeek &amp; Grok, built in{' '}
               <span className="text-[#FFB800] font-semibold">10 seconds</span> locally in your
               browser.
             </p>
@@ -247,7 +247,7 @@ export function LandingScreen({
       {/* Quiet Footer */}
       <footer className="w-full max-w-7xl mx-auto px-5 sm:px-8 py-8 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono text-zinc-500">
         <span>{getWatermarkHost()} · Instant Prompt + Local JSZip Parsing</span>
-        <span>Zero servers · Zero tracking · Zero chats uploaded</span>
+        <span>Zero chats uploaded · 100% browser parsing</span>
       </footer>
     </div>
   );

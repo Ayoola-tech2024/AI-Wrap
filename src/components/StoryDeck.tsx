@@ -16,6 +16,7 @@ interface StoryDeckProps {
   stats: WrappedStats;
   avatarUrl: string | null;
   initialSlide?: number;
+  initialRivalStats?: WrappedStats | null;
   isSharedView: boolean;
   onExit: () => void;
   onSwitchMultiDemo: () => void;
@@ -28,6 +29,7 @@ export function StoryDeck({
   stats,
   avatarUrl,
   initialSlide = 0,
+  initialRivalStats = null,
   isSharedView,
   onExit,
   onSwitchMultiDemo,
@@ -104,6 +106,7 @@ export function StoryDeck({
         stats={stats}
         avatarUrl={avatarUrl}
         isSharedView={isSharedView}
+        initialRivalStats={initialRivalStats}
         onReplay={() => setSlide(0)}
         onSwitchMultiDemo={onSwitchMultiDemo}
         onSwitchSoloDemo={onSwitchSoloDemo}

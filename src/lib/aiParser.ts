@@ -1,7 +1,24 @@
 import JSZip from 'jszip';
 import LZString from 'lz-string';
 
-export type AIProvider = 'gemini' | 'claude' | 'chatgpt';
+export type AIProvider =
+  | 'gemini'
+  | 'claude'
+  | 'chatgpt'
+  | 'cursor'
+  | 'perplexity'
+  | 'deepseek'
+  | 'grok';
+
+export const ALL_AI_PROVIDERS: AIProvider[] = [
+  'gemini',
+  'claude',
+  'chatgpt',
+  'cursor',
+  'perplexity',
+  'deepseek',
+  'grok',
+];
 
 export interface NormalizedExchange {
   id: string;
@@ -367,7 +384,15 @@ export function computeWrappedStats(
   const hourlyCounts = Array(24).fill(0);
   const weekdayCounts = Array(7).fill(0);
   const dailyActivityMap: Record<string, number> = {};
-  const providerCounts: Record<AIProvider, number> = { gemini: 0, claude: 0, chatgpt: 0 };
+  const providerCounts: Record<AIProvider, number> = {
+    gemini: 0,
+    claude: 0,
+    chatgpt: 0,
+    cursor: 0,
+    perplexity: 0,
+    deepseek: 0,
+    grok: 0,
+  };
   const topicCounts: Record<string, number> = {};
 
   let totalUserWords = 0;
@@ -431,9 +456,13 @@ export function computeWrappedStats(
     gemini: { label: 'Gemini', roleTitle: 'The Deep Researcher' },
     claude: { label: 'Claude', roleTitle: 'The Heavy Builder' },
     chatgpt: { label: 'ChatGPT', roleTitle: 'The Quick Fixer' },
+    cursor: { label: 'Cursor', roleTitle: 'The IDE Co-Pilot' },
+    perplexity: { label: 'Perplexity', roleTitle: 'The Fact Hunter' },
+    deepseek: { label: 'DeepSeek', roleTitle: 'The Reasoning Engine' },
+    grok: { label: 'Grok', roleTitle: 'The Live Pulse' },
   };
 
-  const providerBreakdown: ProviderBreakdown[] = (['gemini', 'claude', 'chatgpt'] as AIProvider[])
+  const providerBreakdown: ProviderBreakdown[] = ALL_AI_PROVIDERS
     .filter((p) => providerCounts[p] > 0)
     .map((p) => ({
       provider: p,
@@ -523,6 +552,36 @@ export function decodeStatsFromUrlParam(param: string): WrappedStats | null {
   try {
     const json = LZString.decompressFromEncodedURIComponent(param);
     return json ? (JSON.parse(json) as WrappedStats) : null;
+  } catch {
+    return null;
+  }
+}
+
+// Stateless Battle URL compression (?b=...) encoding both contenders
+export function encodeBattleToUrlParam(left: WrappedStats, right: WrappedStats): string {
+  const compactLeft = { ...left, dailyActivityMap: {} };
+  const compactRight = { ...right, dailyActivityMap: {} };
+  return LZString.compressToEncodedURIComponent(
+    JSON.stringify({ l: compactLeft, r: compactRight })
+  );
+}
+
+export function decodeBattleFromUrlParam(
+  param: string
+): { left: WrappedStats; right: WrappedStats } | null {
+  try {
+    const json = LZString.decompressFromEncodedURIComponent(param);
+    if (!json) return null;
+    const parsed = JSON.parse(json) as { l?: WrappedStats; r?: WrappedStats };
+    if (
+      parsed?.l &&
+      parsed?.r &&
+      typeof parsed.l.totalPrompts === 'number' &&
+      typeof parsed.r.totalPrompts === 'number'
+    ) {
+      return { left: parsed.l, right: parsed.r };
+    }
+    return null;
   } catch {
     return null;
   }

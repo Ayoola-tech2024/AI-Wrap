@@ -39,20 +39,20 @@ Reply ONLY with a single valid JSON object in this exact format (use realistic e
   "frustratedCount": 18,
   "avgPromptWords": 29,
   "topTopics": [
-    { "name": "TypeScript", "percentage": 38 },
-    { "name": "React / Next.js", "percentage": 22 },
-    { "name": "Study & Research", "percentage": 16 },
-    { "name": "Business & Pitch", "percentage": 14 },
-    { "name": "Writing & Docs", "percentage": 10 }
+    { "name": "AI Agents", "percentage": 36 },
+    { "name": "Next.js", "percentage": 24 },
+    { "name": "Cloud", "percentage": 16 },
+    { "name": "Security", "percentage": 14 },
+    { "name": "Writing", "percentage": 10 }
   ],
   "customRoast": "A witty 1-sentence observation about my 2026 prompting habits with you."
 }
 
 Rules:
-- Set "provider" to whichever AI you are: "gemini", "claude", or "chatgpt".
+- Set "provider" to whichever AI you are: "gemini", "claude", "chatgpt", "cursor", "perplexity", "deepseek", or "grok".
 - Set "peakHour" as an integer 0-23 (24-hour clock, e.g. 2 for 2 AM, 22 for 10 PM).
 - Set "bestDayOfWeek" to one of: "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat".
-- Provide my real top 5 topics/languages from our 2026 chats.`;
+- Keep each topic name short (1-2 words max, e.g. "AI Agents", "Next.js", "Python", "Design") so it fits cleanly on the card.`;
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -65,6 +65,10 @@ const ROLE_MAP: Record<AIProvider, { label: string; roleTitle: string }> = {
   gemini: { label: 'Gemini', roleTitle: 'The Deep Researcher' },
   claude: { label: 'Claude', roleTitle: 'The Heavy Builder' },
   chatgpt: { label: 'ChatGPT', roleTitle: 'The Quick Fixer' },
+  cursor: { label: 'Cursor', roleTitle: 'The IDE Co-Pilot' },
+  perplexity: { label: 'Perplexity', roleTitle: 'The Fact Hunter' },
+  deepseek: { label: 'DeepSeek', roleTitle: 'The Reasoning Engine' },
+  grok: { label: 'Grok', roleTitle: 'The Live Pulse' },
 };
 
 function parseLooseNumber(val: unknown, fallback: number): number {
@@ -81,6 +85,10 @@ function normalizeProvider(val: unknown, fallbackText = ''): AIProvider {
   const s = `${String(val || '')} ${fallbackText}`.toLowerCase();
   if (s.includes('claude') || s.includes('anthropic')) return 'claude';
   if (s.includes('chatgpt') || s.includes('openai') || s.includes('gpt')) return 'chatgpt';
+  if (s.includes('cursor')) return 'cursor';
+  if (s.includes('perplexity') || s.includes('pplx')) return 'perplexity';
+  if (s.includes('deepseek')) return 'deepseek';
+  if (s.includes('grok') || s.includes('xai')) return 'grok';
   return 'gemini';
 }
 

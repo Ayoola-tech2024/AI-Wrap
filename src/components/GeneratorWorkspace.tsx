@@ -44,8 +44,10 @@ interface GeneratorWorkspaceProps {
   onGenerateFromStats: (stats: WrappedStats) => void;
 }
 
+type ExportableProvider = 'gemini' | 'claude' | 'chatgpt';
+
 const EXPORT_SHORT_GUIDES: Record<
-  AIProvider,
+  ExportableProvider,
   { label: string; url: string; urlLabel: string; fileLabel: string; steps: string[] }
 > = {
   gemini: {
@@ -85,6 +87,10 @@ const AI_QUICK_LINKS: { id: AIProvider; label: string; url: string }[] = [
   { id: 'gemini', label: 'Gemini', url: 'https://gemini.google.com/app' },
   { id: 'claude', label: 'Claude', url: 'https://claude.ai/new' },
   { id: 'chatgpt', label: 'ChatGPT', url: 'https://chatgpt.com' },
+  { id: 'cursor', label: 'Cursor', url: 'https://cursor.com' },
+  { id: 'perplexity', label: 'Perplexity', url: 'https://www.perplexity.ai' },
+  { id: 'deepseek', label: 'DeepSeek', url: 'https://chat.deepseek.com' },
+  { id: 'grok', label: 'Grok', url: 'https://grok.com' },
 ];
 
 function formatFileSize(bytes: number): string {
@@ -115,7 +121,7 @@ export function GeneratorWorkspace({
   const [promptError, setPromptError] = useState<string | null>(null);
 
   // Archive Upload state
-  const [exportTab, setExportTab] = useState<AIProvider>('gemini');
+  const [exportTab, setExportTab] = useState<ExportableProvider>('gemini');
   const [fileEntries, setFileEntries] = useState<UploadedFileEntry[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isParsing, setIsParsing] = useState(false);
@@ -435,8 +441,8 @@ export function GeneratorWorkspace({
                   Paste your AI&apos;s JSON reply
                 </label>
                 <p className="text-xs text-zinc-400 mt-0.5">
-                  Auto-strips markdown &amp; chat text. Paste 1 AI for Solo Loyalty, or paste
-                  Gemini, Claude &amp; ChatGPT one by one to stack.
+                  Auto-strips markdown &amp; chat text. Works with Gemini, Claude, ChatGPT, Cursor,
+                  Perplexity, DeepSeek &amp; Grok — paste one by one to stack.
                 </p>
 
                 {/* Removable Stacked Provider Chips ABOVE textarea */}
@@ -495,7 +501,7 @@ export function GeneratorWorkspace({
                   <p className="mt-2 text-xs font-mono text-[#38E4FF]">{stackNotice}</p>
                 )}
 
-                {draftParsed.length > 0 && combinedPromptEntries.length < 3 && (
+                {draftParsed.length > 0 && combinedPromptEntries.length < 7 && (
                   <div className="mt-2 flex justify-end">
                     <button
                       type="button"
@@ -538,7 +544,7 @@ export function GeneratorWorkspace({
                     aria-label="Export instructions by AI provider"
                     className="inline-flex items-center gap-1 text-xs font-mono"
                   >
-                    {(['gemini', 'claude', 'chatgpt'] as AIProvider[]).map((prov) => (
+                    {(['gemini', 'claude', 'chatgpt'] as ExportableProvider[]).map((prov) => (
                       <button
                         key={prov}
                         type="button"

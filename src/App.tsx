@@ -3,6 +3,7 @@ import {
   type NormalizedExchange,
   type WrappedStats,
   computeWrappedStats,
+  decodeBattleFromUrlParam,
   decodeStatsFromUrlParam,
 } from './lib/aiParser';
 import { getGeminiSoloDemoStats, getMultiAiDemoStats } from './lib/demoData';
@@ -12,15 +13,33 @@ import { StoryDeck } from './components/StoryDeck';
 interface InitialState {
   view: 'landing' | 'story';
   stats: WrappedStats | null;
+  rivalStats: WrappedStats | null;
   initialSlide: number;
   isSharedView: boolean;
 }
 
 function resolveInitialState(): InitialState {
   if (typeof window === 'undefined') {
-    return { view: 'landing', stats: null, initialSlide: 0, isSharedView: false };
+    return { view: 'landing', stats: null, rivalStats: null, initialSlide: 0, isSharedView: false };
   }
   const params = new URLSearchParams(window.location.search);
+
+  // Shareable 2-player Battle URL (?b=...)
+  const battleParam = params.get('b');
+  if (battleParam) {
+    const battle = decodeBattleFromUrlParam(battleParam);
+    if (battle) {
+      return {
+        view: 'story',
+        stats: battle.left,
+        rivalStats: battle.right,
+        initialSlide: 5,
+        isSharedView: true,
+      };
+    }
+  }
+
+  // Shareable single-player Wrapped URL (?d=...)
   const sharedParam = params.get('d');
   if (sharedParam) {
     const decoded = decodeStatsFromUrlParam(sharedParam);
@@ -28,26 +47,31 @@ function resolveInitialState(): InitialState {
       return {
         view: 'story',
         stats: decoded,
+        rivalStats: null,
         initialSlide: 5,
         isSharedView: true,
       };
     }
   }
+
   if (params.get('autostart') === '1') {
     return {
       view: 'story',
       stats: getMultiAiDemoStats('@alexbuilds'),
+      rivalStats: null,
       initialSlide: 0,
       isSharedView: false,
     };
   }
-  return { view: 'landing', stats: null, initialSlide: 0, isSharedView: false };
+
+  return { view: 'landing', stats: null, rivalStats: null, initialSlide: 0, isSharedView: false };
 }
 
 export default function App() {
   const initial = resolveInitialState();
   const [view, setView] = useState<'landing' | 'story'>(initial.view);
   const [stats, setStats] = useState<WrappedStats | null>(initial.stats);
+  const [rivalStats, setRivalStats] = useState<WrappedStats | null>(initial.rivalStats);
   const [initialSlide, setInitialSlide] = useState<number>(initial.initialSlide);
   const [isSharedView, setIsSharedView] = useState<boolean>(initial.isSharedView);
   const [handle, setHandle] = useState<string>('');
@@ -63,6 +87,7 @@ export default function App() {
     const computed = computeWrappedStats(exchanges, handle.trim() || '@ai-builder', 2026);
     clearUrlQuery();
     setStats(computed);
+    setRivalStats(null);
     setInitialSlide(0);
     setIsSharedView(false);
     setView('story');
@@ -71,6 +96,7 @@ export default function App() {
   const handleGenerateFromStats = (computed: WrappedStats) => {
     clearUrlQuery();
     setStats(computed);
+    setRivalStats(null);
     setInitialSlide(0);
     setIsSharedView(false);
     setView('story');
@@ -79,6 +105,7 @@ export default function App() {
   const handleLaunchMultiDemo = () => {
     clearUrlQuery();
     setStats(getMultiAiDemoStats(handle.trim() || '@alexbuilds'));
+    setRivalStats(null);
     setInitialSlide(0);
     setIsSharedView(false);
     setView('story');
@@ -87,6 +114,7 @@ export default function App() {
   const handleLaunchSoloDemo = () => {
     clearUrlQuery();
     setStats(getGeminiSoloDemoStats(handle.trim() || '@mayaresearch'));
+    setRivalStats(null);
     setInitialSlide(0);
     setIsSharedView(false);
     setView('story');
@@ -95,6 +123,7 @@ export default function App() {
   const handleExitToLanding = () => {
     clearUrlQuery();
     setIsSharedView(false);
+    setRivalStats(null);
     setView('landing');
   };
 
@@ -104,6 +133,7 @@ export default function App() {
         stats={stats}
         avatarUrl={avatarUrl}
         initialSlide={initialSlide}
+        initialRivalStats={rivalStats}
         isSharedView={isSharedView}
         onExit={handleExitToLanding}
         onSwitchMultiDemo={handleLaunchMultiDemo}

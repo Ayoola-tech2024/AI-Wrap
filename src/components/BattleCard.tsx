@@ -188,10 +188,10 @@ export function BattleCard({
         <Crown className="w-5 h-5 text-[#FFB800] shrink-0" aria-hidden="true" />
       </div>
 
-      {/* Footer Watermark */}
-      <div className="mt-2 pt-1 flex items-center justify-between font-mono text-[10px] tracking-[0.14em] uppercase text-slate-500">
-        <span>{hostLabel}</span>
-        <span>BATTLE 2026</span>
+      {/* Strict Single-Line Footer Watermark */}
+      <div className="mt-2 pt-1 flex items-center justify-between gap-3 font-mono text-[9.5px] tracking-[0.1em] uppercase whitespace-nowrap text-slate-500">
+        <span className="truncate min-w-0">{hostLabel}</span>
+        <span className="shrink-0 whitespace-nowrap">BATTLE 2026</span>
       </div>
     </div>
   );
